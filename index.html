@@ -883,7 +883,7 @@ function refresh(){
   $("#formTitle").textContent=cur.klient?.imie||({pergola:"Nowa pergola lamelowa",zabudowa:"Nowa zabudowa"}[cur.typ]||"Nowe zadaszenie");
   $("#dirty").hidden=!dirty;
   const saved=records.some(r=>r.id===cur.id); $("#btnDel").hidden=!saved; $("#delSpacer").hidden=saved;
-  renderMail(); renderMedia(); renderViz();
+  renderMedia(); clearTimeout(window.__rvT); window.__rvT=setTimeout(()=>{try{if(cur){renderMail();renderViz()}}catch(_){}},180);
   const ci=$("#calInfo"); if(ci)ci.textContent=cur.kalendarzBlad?("Kalendarz: "+cur.kalendarzBlad):cur.eventId?"Pomiar jest w kalendarzu „Pomiary Aluboss”. Zmiany daty i godziny przeniosą się same.":"Pomiar z datą trafi do kalendarza „Pomiary Aluboss”. Pomiarowiec dostanie zaproszenie.";
 }
 function calcZad(){
@@ -1309,6 +1309,7 @@ async function photoUrl(id,size){const k=size+":"+id;if(!PHOTO_CACHE[k])PHOTO_CA
 function loadThumbs(){document.querySelectorAll("img[data-ph]").forEach(img=>{if(img.dataset.loaded)return;img.dataset.loaded="1";photoUrl(img.dataset.ph,"mini").then(u=>img.src=u,()=>{img.alt="Brak podglądu (offline)"})})}
 async function openViewer(id){const v=$("#viewer"),im=$("#viewerImg");im.removeAttribute("src");v.hidden=false;try{im.src=await photoUrl(id,"full")}catch(e){v.hidden=true;toast("Nie wczytano zdjęcia: "+errMsg(e))}}
 function renderMedia(){
+  {const sig=[cur.zdjecia,cur.szkice,cur.wizualizacje].map(a=>(a||[]).map(z=>z&&z.id).join(",")).join("|"),bx=$("#photos");if(bx&&bx.dataset.sig===sig)return;if(bx)bx.dataset.sig=sig}
   const card=(z,i,kind)=>`<div class="ph"><img data-ph="${esc(z.id)}" alt="${kind==="zdjecia"?"Zdjęcie":kind==="szkice"?"Szkic":"Wizualizacja"} ${i+1}"><a href="#" data-open-ph="${esc(z.id)}">Otwórz</a><button type="button" data-del-media="${kind}:${i}" aria-label="Usuń">×</button></div>`;
   if($("#photos"))$("#photos").innerHTML=(cur.zdjecia||[]).map((z,i)=>card(z,i,"zdjecia")).join("");
   if($("#sketches"))$("#sketches").innerHTML=(cur.szkice||[]).map((z,i)=>card(z,i,"szkice")).join("");
