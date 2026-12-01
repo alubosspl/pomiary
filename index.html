@@ -1316,14 +1316,15 @@ function renderMedia(){
   loadThumbs();
 }
 async function shrink(file){
-  try{const bmp=await createImageBitmap(file);const k=Math.min(1,2000/Math.max(bmp.width,bmp.height));
+  try{const bmp=await createImageBitmap(file);const k=Math.min(1,1800/Math.max(bmp.width,bmp.height));
     const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
-    c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.82)}
+    c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);try{bmp.close()}catch(_){}
+    const out=c.toDataURL("image/jpeg",.8);c.width=c.height=0;return out}
   catch(_){return await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(file)})}
 }
 const safe=t=>(t||"pomiar").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").slice(0,40);
 async function onPhotos(e){
-  const files=[...e.target.files];e.target.value="";if(!files.length)return;
+  const files=[...e.target.files];e.target.value="";if(!files.length)return;saveDraft();
   const msg=$("#photoMsg");
   for(let i=0;i<files.length;i++){msg.textContent=`Wysyłanie ${i+1} z ${files.length}…`;
     try{const r=await srv("uploadPhoto",await shrink(files[i]),`${safe(cur.klient?.imie)}-${Date.now()}.jpg`);(cur.zdjecia=cur.zdjecia||[]).push({id:r.id});dirty=true;saveDraft();renderMedia();$("#dirty").hidden=false}
